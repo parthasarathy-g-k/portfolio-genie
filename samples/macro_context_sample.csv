@@ -1,0 +1,9 @@
+kind,dimension,country,series,event_date,event_type,value,unit,stance,symbol,theme,note,source_url
+macro,rates,US,FED_FUNDS_UPPER,2026-11-04,decision,3.75,pct,restrictive,,Rates,Cut 25bp,https://www.federalreserve.gov/
+macro,bonds,IN,IN10Y,2026-11-20,level,6.62,pct,neutral,,Bonds,Benchmark yield,https://www.rbi.org.in/
+macro,china,CN,CHINA_EXPORT_CONTROL_RARE_EARTH,2026-10-09,decision,NA,NA,escalating,EXAMPLE,Rare earths,New export licence regime,https://www.mofcom.gov.cn/
+macro,tech,IN,IN_SPACE_BUDGET,2026-02-01,decision,NA,NA,supportive,,Space,Budget line announced,https://www.pib.gov.in/
+macro,crypto,IN,IN_CRYPTO_TDS,2026-04-01,level,1,pct,restrictive,,Crypto,TDS unchanged,https://www.indiabudget.gov.in/
+macro,commodities,GLOBAL,BRENT,2026-11-21,level,74.2,NA,neutral,,Crude,Brent spot,https://www.eia.gov/
+macro,climate,IN,IN_RENEWABLE_CAPACITY,2026-10-31,level,NA,NA,supportive,,Climate,Installation milestone,https://cea.nic.in/
+macro,policymaker,US,FED_CHAIR_STANCE,2026-11-05,speech,NA,NA,neutral,,Rates,Remarks after FOMC,https://www.federalreserve.gov/

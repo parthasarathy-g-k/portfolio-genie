@@ -1,0 +1,3 @@
+Instrument,Qty.,Avg. cost,LTP,Cur. val,P&L,Net chg.,Day chg.
+EXAMPLE,15,1480.00,1600.00,24000.00,1800.00,1.20,0.50
+SAMPLE1,5,3900.00,4100.00,20500.00,1000.00,0.80,-0.20

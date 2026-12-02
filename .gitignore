@@ -1,0 +1,56 @@
+# --- Secrets and local configuration -----------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python ------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# --- Test, lint and type-check caches ---------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Local warehouse and generated data -------------------------------------
+# Everything under data/ is downloaded, curated, or generated locally. The only
+# committed seed data lives inside the Python package (src/sm/seeds/).
+data/
+*.duckdb
+*.duckdb.wal
+*.db
+
+# Generated notes and digests. Keep the directory so the CLI can write into it.
+reports/*
+!reports/.gitkeep
+
+# Raw downloads and ad-hoc exports
+*.xlsx
+*.xls
+*.zip
+*.tar.gz
+
+# --- Logs --------------------------------------------------------------------
+*.log
+
+# --- Editors and operating systems ------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

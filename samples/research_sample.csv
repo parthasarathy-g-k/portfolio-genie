@@ -1,0 +1,5 @@
+kind,country,symbol,isin,scheme,event_type,amount,event_date,note,source_url,theme,exposure,rationale,source,company,sector,round,deal_date,investors
+theme,IN,EXAMPLE,,,,,,,,AI services,0.7,Large IT services exposure to enterprise AI,analyst mapping,,,,,
+theme,IN,EXAMPLE,,,,,,,,Cloud,0.6,Cloud migration revenue,analyst mapping,,,,,
+theme,IN,SAMPLE1,,,,,,,,Consumer staples,0.9,"Cigarettes, FMCG, hotels",analyst mapping,,,,,
+startup,IN,,,,,250000000,,,https://example.com/deal,,,,,Example AI Labs,AI,Series B,2026-06-01,"Example Ventures, Sample Capital"
