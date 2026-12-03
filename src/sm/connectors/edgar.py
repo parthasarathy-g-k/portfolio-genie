@@ -131,6 +131,24 @@ def resolve_cik(symbol: str) -> int:
     raise ValueError(f"SEC has no CIK for ticker {symbol!r}")
 
 
+def _duration_matches(entry: dict, fiscal_period: str) -> bool:
+    """True when a duration fact spans the period its label claims.
+
+    10-Ks carry quarterly footnote tables tagged fp = FY. Those facts span about
+    90 days, so they are quarters, not years. Instant facts (balance sheet,
+    share counts) have no start date and always pass.
+    """
+    start_raw, end_raw = entry.get("start"), entry.get("end")
+    if not start_raw or not end_raw:
+        return True
+    try:
+        days = (dt.date.fromisoformat(end_raw) - dt.date.fromisoformat(start_raw)).days
+    except ValueError:
+        return False
+    low, high = (330, 400) if fiscal_period == "FY" else (75, 105)
+    return low <= days <= high
+
+
 def parse_companyfacts(payload: dict, years: int = 8) -> list[dict]:
     cik = normalise_cik(payload.get("cik", 0))
     isin = f"CIK:{cik:010d}"
@@ -149,6 +167,8 @@ def parse_companyfacts(payload: dict, years: int = 8) -> list[dict]:
                     continue
                 fiscal_period = entry.get("fp")
                 if fiscal_period not in _ACCEPTED_PERIODS:
+                    continue
+                if not _duration_matches(entry, fiscal_period):
                     continue
                 end_raw, filed_raw = entry.get("end"), entry.get("filed")
                 if not end_raw or not filed_raw:
@@ -217,6 +237,8 @@ def parse_companyfacts(payload: dict, years: int = 8) -> list[dict]:
             if entry.get("form") not in _ACCEPTED_FORMS:
                 continue
             if entry.get("fp") not in _ACCEPTED_PERIODS:
+                continue
+            if not _duration_matches(entry, entry["fp"]):
                 continue
             end_raw, filed_raw = entry.get("end"), entry.get("filed")
             if not end_raw or not filed_raw:

@@ -38,6 +38,15 @@ def test_operating_income_and_debt_are_built_from_components():
     assert row["total_debt"] == (100 + 200) * 1e6
 
 
+def test_financial_filer_does_not_add_finance_cost_back():
+    # For a bank or NBFC, interest paid is the cost of the product. Adding it
+    # back to pre-tax profit inflates the operating margin to 80%+.
+    content = FIXTURE.read_bytes()
+    row = parse_instance(content, known_at=dt.date(2025, 2, 27), financial=True)
+    assert row is not None
+    assert row["operating_income"] is None
+
+
 def test_shares_derived_from_income_and_eps():
     row = _row()
     assert row["shares_diluted"] == (400 * 1e6) / 20

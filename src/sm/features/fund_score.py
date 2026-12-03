@@ -7,6 +7,7 @@ import math
 
 import pandas as pd
 
+from ..connectors.amfi import is_domestic_equity
 from ..db import init_db, query
 from .technical import load_history
 
@@ -86,7 +87,9 @@ def run() -> list[dict]:
     )
     if frame.is_empty():
         raise ValueError("no NAV history — run `sm ingest mf-history`")
-    positions = frame.to_dicts()
+    positions = [row for row in frame.to_dicts() if is_domestic_equity(row.get("scheme_name"))]
+    if not positions:
+        raise ValueError("no domestic equity NAV history — run `sm ingest mf-history`")
 
     codes = [row["scheme_code"] for row in positions]
     placeholders = ",".join("?" for _ in codes)

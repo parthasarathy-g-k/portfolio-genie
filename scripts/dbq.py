@@ -11,6 +11,13 @@ import polars as pl
 
 from sm.db import query
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):
+            pass
+
 pl.Config.set_tbl_rows(60)
 pl.Config.set_tbl_width_chars(200)
 

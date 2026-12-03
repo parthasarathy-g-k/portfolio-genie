@@ -274,7 +274,7 @@ def research_page() -> None:
         return
 
     try:
-        fundamentals = fundamental_scoring.run([symbol])
+        fundamentals = fundamental_scoring.run([symbol], "INR" if market == "IN" else "USD")
         if fundamentals:
             st.subheader("Fundamental")
             st.json(fundamentals[0])

@@ -2491,7 +2491,7 @@ def analyze(
 ) -> None:
     """Fundamental + technical view for one instrument. No action label."""
     is_india = market.upper() == "IN"
-    fundamental = fundamental_scoring.run([symbol])
+    fundamental = fundamental_scoring.run([symbol], "INR" if is_india else "USD")
     if not fundamental:
         console.print(f"[yellow]no fundamentals for {symbol}[/]")
         return

@@ -182,10 +182,17 @@ so Task Scheduler does not depend on your PATH.
 - **Never fuzz a fund name into the wrong fund.** Matching uses identity tokens
   with Direct/Regular and Growth/IDCW as hard filters, rejects near-ties, and
   prints ranked candidates when unsure.
-- **Never divide today's price by stale EPS.** Valuation is skipped when the
-  latest filing is older than 18 months, and the output says so.
-- **Never score a bank like a manufacturer.** Banks are scored on ROA and
-  equity/assets, not debt-to-equity.
+- **Never hide a stale valuation.** A PE from a filing older than 18 months is
+  labelled `*`; a filing older than three years produces no score at all. A
+  price/EPS mismatch (split or units) is flagged with no valuation rather than
+  shown as a fake cheap multiple.
+- **Negative equity is not cheap.** P/B, ROE and D/E are undefined when book
+  equity is negative, and a non-financial with negative equity gets the worst
+  balance-sheet score.
+- **Never score a bank like a manufacturer.** Banks and NBFCs are scored on ROA
+  and equity/assets, not debt-to-equity or operating margin.
+- **A composite needs at least three of five pillars.** One or two ratios is
+  not a quality score.
 
 ## Configuration
 

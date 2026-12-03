@@ -7,15 +7,18 @@ failed, so nothing here should be sized as if it had measured alpha.
 
 Ranking rule (documented, fixed, no tuning):
 
-1. Drop names with no fundamental score.
-2. Drop names flagged `stale_valuation` (the EPS used for PE is over 18 months
-   old, so the multiple cannot be trusted).
+1. Drop names with no fundamental score (fewer than three of the five pillars,
+   or a filing older than three years).
+2. Keep names whose PE comes from a filing older than 18 months, flagged `*`;
+   the multiple is real but old. A price/EPS mismatch (split or units) is
+   flagged `pe_suspect` and carries no valuation rather than a fake cheap one.
 3. Sort by quality tier, then by composite, then by valuation (cheaper first).
 4. Never boost a name for being cheap alone, or for momentum alone.
 """
 
 from __future__ import annotations
 
+from ..connectors.amfi import is_domestic_equity
 from ..db import query
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3}
@@ -46,7 +49,7 @@ def latest_scores(market: str) -> list[dict]:
         f"""
         SELECT isin, symbol, as_of, model, composite, profitability, growth,
                balance_sheet, cash_quality, valuation, tier, roe, roa, pe, pb,
-               revenue_cagr, stale_valuation
+               revenue_cagr, stale_valuation, pe_suspect
         FROM scores
         WHERE {_market_clause(market)} AND symbol IS NOT NULL
         QUALIFY row_number() OVER (
@@ -236,6 +239,8 @@ def _reason(row: dict) -> str:
         bits.append(f"{row['dist_sma200'] * 100:+.0f}% vs 200DMA")
     if row.get("stale_valuation"):
         bits.append("EPS from an older filing")
+    if row.get("pe_suspect"):
+        bits.append("price and EPS disagree (split or units?) · no valuation")
     return " · ".join(bits)
 
 
@@ -328,6 +333,7 @@ def equities(
             "pb": item["pb"],
             "revenue_cagr": item["revenue_cagr"],
             "stale_valuation": item["stale_valuation"],
+            "pe_suspect": bool(item.get("pe_suspect")),
             "close": price.get("close"),
             "dist_sma200": price.get("dist_sma200"),
             "drawdown_52w": price.get("drawdown_52w"),
@@ -396,6 +402,9 @@ def funds(limit: int = 20, category: str | None = None) -> list[dict]:
 
     rows = []
     for row in frame.to_dicts():
+        if not is_domestic_equity(row["scheme_name"]):
+            # Gold and overseas funds are not comparable with a Nifty 50 benchmark.
+            continue
         notes = []
         if row["units"]:
             notes.append(f"held {row['units']:,.1f} units")

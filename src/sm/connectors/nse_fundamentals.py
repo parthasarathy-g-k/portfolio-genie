@@ -130,8 +130,16 @@ def fetch_xbrl(url: str) -> bytes:
         return response.content
 
 
-def parse_instance(content: bytes, known_at: dt.date | None = None) -> dict | None:
-    """Extract one annual consolidated row from an Ind-AS results instance."""
+def parse_instance(
+    content: bytes,
+    known_at: dt.date | None = None,
+    financial: bool = False,
+) -> dict | None:
+    """Extract one annual consolidated row from an Ind-AS results instance.
+
+    `financial` marks banks and NBFCs. For them, finance cost is the cost of the
+    product, so it is not added back to pre-tax profit to form an operating line.
+    """
     root = etree.fromstring(content)
 
     facts_by_ctx: dict[str, dict] = defaultdict(dict)
@@ -284,6 +292,8 @@ def parse_instance(content: bytes, known_at: dt.date | None = None) -> dict | No
     finance_cost = money("FinanceCosts")
     if ppop is not None:
         operating_income = ppop
+    elif financial:
+        operating_income = None
     elif pbt is not None and finance_cost is not None:
         operating_income = pbt + finance_cost
     else:
@@ -441,6 +451,7 @@ def ingest(symbol: str, years: int = 6) -> dict:
             row = parse_instance(
                 content,
                 known_at=_broadcast(filing.get("broadCastDate")),
+                financial=is_bank or bool(filing.get("_nbfc")),
             )
             if not row:
                 errors.append(f"{year}: no consolidated context")

@@ -1,4 +1,4 @@
-"""US market regime: S&P 500 trend, VIX, drawdown, held-name breadth."""
+"""US market regime: S&P 500 trend, VIX, drawdown, S&P 500 constituent breadth."""
 
 from __future__ import annotations
 
@@ -8,8 +8,17 @@ from .technical import load_history
 
 
 def _breadth() -> tuple[float | None, int]:
+    # Only S&P 500 members count. Held ETFs and commodity trusts would otherwise
+    # move the breadth reading without being part of the index it describes.
     frame = query(
-        "SELECT symbol, trade_date, close FROM prices_history WHERE isin LIKE 'US:%' ORDER BY symbol, trade_date"
+        """
+        SELECT p.symbol, p.trade_date, p.close
+        FROM prices_history p
+        JOIN index_constituents c
+          ON upper(p.symbol) = upper(c.symbol) AND upper(c.index_name) = 'S&P 500'
+        WHERE p.isin LIKE 'US:%'
+        ORDER BY p.symbol, p.trade_date
+        """
     )
     if frame.is_empty():
         return None, 0

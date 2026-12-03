@@ -25,7 +25,7 @@ def _latest_regime() -> dict | None:
 
 def fact_pack(symbol: str, market: str = "IN") -> dict:
     market = market.upper()
-    fundamentals = fundamental_scoring.run([symbol])
+    fundamentals = fundamental_scoring.run([symbol], "INR" if market == "IN" else "USD")
     fundamental = fundamentals[0] if fundamentals else None
 
     try:

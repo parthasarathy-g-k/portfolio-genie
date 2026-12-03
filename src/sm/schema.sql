@@ -629,6 +629,8 @@ CREATE TABLE IF NOT EXISTS scores (
   PRIMARY KEY (isin, as_of, model)
 );
 
+ALTER TABLE scores ADD COLUMN IF NOT EXISTS pe_suspect BOOLEAN;
+
 CREATE TABLE IF NOT EXISTS data_health (
   ts        TIMESTAMP DEFAULT current_timestamp,
   dataset   VARCHAR,

@@ -42,6 +42,80 @@ def test_parse_companyfacts_merges_concepts_into_one_period():
     assert row["eps_diluted"] == 2.5
 
 
+def test_quarterly_footnote_is_not_stored_as_a_year():
+    # A 10-K quarterly table tagged fp=FY spans about 90 days. It must not
+    # displace the real annual figure or appear as a separate year.
+    quarter = {
+        "units": {
+            "USD": [
+                {
+                    "start": "2024-07-01",
+                    "end": "2024-09-28",
+                    "val": 260.0,
+                    "fy": 2024,
+                    "fp": "FY",
+                    "form": "10-K",
+                    "filed": "2024-11-01",
+                },
+                {
+                    "start": "2023-09-30",
+                    "end": "2024-09-28",
+                    "val": 1000.0,
+                    "fy": 2024,
+                    "fp": "FY",
+                    "form": "10-K",
+                    "filed": "2024-11-01",
+                },
+            ]
+        }
+    }
+    payload = {"cik": 320193, "facts": {"us-gaap": {"Revenues": quarter}}}
+    rows = parse_companyfacts(payload, years=10)
+    assert len(rows) == 1
+    assert rows[0]["revenue"] == 1000.0
+
+
+def test_quarter_only_fy_fact_is_dropped():
+    quarter = {
+        "units": {
+            "USD": [
+                {
+                    "start": "2024-07-01",
+                    "end": "2024-09-28",
+                    "val": 260.0,
+                    "fy": 2024,
+                    "fp": "FY",
+                    "form": "10-K",
+                    "filed": "2024-11-01",
+                }
+            ]
+        }
+    }
+    payload = {"cik": 320193, "facts": {"us-gaap": {"Revenues": quarter}}}
+    assert parse_companyfacts(payload, years=10) == []
+
+
+def test_ytd_quarter_fact_is_dropped():
+    # A 10-Q six-month year-to-date value tagged Q2 spans about 180 days.
+    ytd = {
+        "units": {
+            "USD": [
+                {
+                    "start": "2024-01-01",
+                    "end": "2024-06-29",
+                    "val": 500.0,
+                    "fy": 2024,
+                    "fp": "Q2",
+                    "form": "10-Q",
+                    "filed": "2024-08-01",
+                }
+            ]
+        }
+    }
+    payload = {"cik": 320193, "facts": {"us-gaap": {"Revenues": ytd}}}
+    assert parse_companyfacts(payload, years=10) == []
+
+
 def test_ratios():
     result = ratios(
         {

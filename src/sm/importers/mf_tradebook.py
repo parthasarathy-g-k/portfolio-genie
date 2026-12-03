@@ -84,7 +84,7 @@ def xirr(account: str | None = None) -> dict:
     flows = [
         (day, -float(amount) if side == "BUY" else float(amount)) for day, side, amount in rows
     ]
-    current = sum(item["value"] for item in mf_importer.valuation())
+    current = sum(item["value"] for item in mf_importer.valuation(account))
     flows.append((dt.date.today(), current))
     rate = compute_xirr(flows)
     invested = sum(float(amount) for _, side, amount in rows if side == "BUY")

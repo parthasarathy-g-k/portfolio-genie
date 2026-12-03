@@ -81,10 +81,9 @@ def _breadth() -> tuple[float | None, int]:
         ORDER BY p.isin, p.trade_date
         """
     )
-    if frame.is_empty():
-        frame = query(
-            "SELECT isin, close FROM prices_history WHERE isin LIKE 'NSE:%' ORDER BY isin, trade_date"
-        )
+    # No constituent list means no breadth reading. Falling back to every NSE
+    # series would mix held ETFs into the measure, so breadth stays missing and
+    # score_regime re-weights the remaining inputs.
     if frame.is_empty():
         return None, 0
     df = frame.to_pandas()

@@ -101,6 +101,11 @@ def test_order_is_tier_then_quality_then_cheaper_valuation():
     ]
 
 
+def test_suspect_pe_is_named_in_the_reason():
+    reason = screen._reason(_row(pe=None, pe_suspect=True))
+    assert "no valuation" in reason
+
+
 def test_reason_carries_the_evidence_not_a_verdict():
     reason = screen._reason(_row(roe=22.0, pe=20.0, revenue_cagr=14.0))
     assert "ROE 22%" in reason

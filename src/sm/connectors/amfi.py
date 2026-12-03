@@ -185,6 +185,37 @@ DEBT_KEYWORDS = (
 )
 
 
+# Gold, silver, commodity and overseas schemes match the equity keywords (for
+# example "Gold Value" or "NASDAQ 100 Index"), but they do not belong in a
+# domestic equity comparison benchmarked against Nifty 50.
+NON_DOMESTIC_KEYWORDS = (
+    "gold",
+    "silver",
+    "commodit",
+    "nasdaq",
+    "s&p",
+    "us equity",
+    "us specific",
+    "us bluechip",
+    "global",
+    "international",
+    "overseas",
+    "feeder",
+    "world",
+    "europe",
+    "china",
+    "japan",
+    "asia",
+    "emerging",
+    "brics",
+)
+
+
+def is_domestic_equity(name: str | None) -> bool:
+    lowered = (name or "").lower()
+    return not any(word in lowered for word in NON_DOMESTIC_KEYWORDS)
+
+
 def filter_equity_schemes(rows: list[dict], include_fof: bool = False) -> list[dict]:
     """Name-based pre-filter for direct-plan growth equity schemes. Pure."""
     seen: dict[str, dict] = {}
@@ -203,6 +234,8 @@ def filter_equity_schemes(rows: list[dict], include_fof: bool = False) -> list[d
         if not include_fof and "fund of fund" in lowered:
             continue
         if not any(word in lowered for word in EQUITY_KEYWORDS):
+            continue
+        if not is_domestic_equity(name):
             continue
         seen[code] = {"scheme_code": code, "scheme_name": name}
     return sorted(seen.values(), key=lambda item: item["scheme_name"])
